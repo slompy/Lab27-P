@@ -143,6 +143,21 @@ try
     Console.WriteLine($"Количество участников: {restored.Count}");
     PrintResults(restored);
     Console.WriteLine($"Журнал сохранён: {Path.GetFullPath(path)}");
+    Console.WriteLine();
+    Console.WriteLine(">>> Самостоятельное задание: экспорт списка имён <<<");
+    string namesPath = Path.Combine(dataDirectory, "names.json");
+    List<string> names = GetParticipantNames(restored);
+
+    string namesJson = JsonSerializer.Serialize(names, new JsonSerializerOptions { WriteIndented = true });
+    File.WriteAllText(namesPath, namesJson, Encoding.UTF8);
+
+    string loadedNamesJson = File.ReadAllText(namesPath, Encoding.UTF8);
+    List<string> restoredNames = JsonSerializer.Deserialize<List<string>>(loadedNamesJson)
+        ?? throw new JsonException("Ожидается массив имён");
+
+    Console.WriteLine($"Количество имён: {restoredNames.Count}");
+    Console.WriteLine($"Список имён сохранён: {Path.GetFullPath(namesPath)}");
+
 }
 catch (JsonException)
 {
@@ -227,3 +242,12 @@ void PrintResults(Dictionary<string, int> results)
     }
 }
 
+List<string> GetParticipantNames(Dictionary<string, int> results)
+{
+    List<string> names = new List<string>();
+    foreach (KeyValuePair<string, int> entry in results)
+    {
+        names.Add(entry.Key);
+    }
+    return names;
+}
